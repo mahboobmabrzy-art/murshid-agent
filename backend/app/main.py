@@ -1,12 +1,18 @@
 from fastapi import FastAPI
 from app.database import engine, Base
 from app.routers import projects
+from app.routers import mail_drafts as mail_drafts_router
+from app.routers import audit as audit_router
+from app.routers import task as tasks_router
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Murshid OS API")
 
 app.include_router(projects.router)
+app.include_router(mail_drafts_router.router)
+app.include_router(audit_router.router)
+app.include_router(tasks_router.router)
 
 @app.get("/")
 def read_root():
@@ -71,3 +77,6 @@ def arabic_ui():
   </script>
 </body>
 </html>"""
+
+
+from fastapi.responses import HTMLResponse
