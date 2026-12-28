@@ -1,1 +1,10 @@
 *.db
+
+# Security & local runtime artifacts
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite*
+.env
+.env.*
+venv/
