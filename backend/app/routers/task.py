@@ -13,7 +13,7 @@ def create_task(task: TaskCreate, db: Session = Depends(get_db)):
 
 @router.get("/", response_model=List[TaskResponse])
 def read_tasks(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return TaskService.get_tasks(db, skip=skip, limit=limit)
+    return TaskService.list_tasks(db)
 
 @router.get("/{task_id}", response_model=TaskResponse)
 def read_task(task_id: int, db: Session = Depends(get_db)):
