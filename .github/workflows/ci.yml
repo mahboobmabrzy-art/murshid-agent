@@ -3,15 +3,19 @@ on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.11
-      - name: Install server deps
+          python-version: "3.11"
+      - name: Install backend deps
         run: |
-          cd server
-          pip install -r requirements.txt
-      - name: Lint placeholder
-        run: echo "Add tests/lint here"
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest httpx fastapi uvicorn
+      - name: Run tests
+        run: PYTHONPATH=. pytest -q
