@@ -1,3 +1,12 @@
+from pathlib import Path
+
+def _load_agent_rules(max_chars: int = 2000) -> str:
+    rules_path = Path(__file__).resolve().parents[2] / "AGENT_RULES.md"
+    try:
+        return rules_path.read_text(encoding="utf-8")[:max_chars]
+    except OSError:
+        return ""
+
 import json
 import os
 import httpx
@@ -23,6 +32,9 @@ async def call_gemini(prompt: str) -> dict:
         '{"intent": "...", "action_type": "read|write|external", '
         '"requires_approval": true/false, "summary": "...", "payload": {}}.'
     )
+    _rules = _load_agent_rules()
+    if _rules:
+        system_instruction = f"{system_instruction}\n\n[AGENT_RULES]\n{_rules}"
 
     body = {
         "systemInstruction": {"parts": [{"text": system_instruction}]},
