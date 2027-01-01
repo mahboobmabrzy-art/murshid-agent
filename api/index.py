@@ -8,4 +8,22 @@ for p in (str(ROOT_DIR), str(BACKEND_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from backend.app.main import app  # noqa: E402,F401
+from backend.app.main import app as fastapi_app  # noqa: E402
+
+
+class _ApiPrefixStripper:
+    def __init__(self, asgi_app):
+        self.app = asgi_app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") in ("http", "websocket"):
+            path = scope.get("path", "")
+            if path == "/api":
+                scope = dict(scope, path="/", raw_path=b"/")
+            elif path.startswith("/api/"):
+                trimmed = path[4:]
+                scope = dict(scope, path=trimmed, raw_path=trimmed.encode("utf-8"))
+        await self.app(scope, receive, send)
+
+
+app = _ApiPrefixStripper(fastapi_app)
