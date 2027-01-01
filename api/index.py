@@ -23,6 +23,16 @@ class _ApiPrefixStripper:
             elif path.startswith("/api/"):
                 trimmed = path[4:]
                 scope = dict(scope, path=trimmed, raw_path=trimmed.encode("utf-8"))
+        if scope.get("type") == "http" and "debug_path" in scope.get("query_string", b"").decode():
+            import json
+            body = json.dumps({
+                "path": scope.get("path"),
+                "raw_path": scope.get("raw_path", b"").decode("utf-8", "ignore"),
+                "root_path": scope.get("root_path"),
+            }).encode()
+            await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
+            await send({"type": "http.response.body", "body": body})
+            return
         await self.app(scope, receive, send)
 
 
