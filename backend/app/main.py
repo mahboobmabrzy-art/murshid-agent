@@ -1,3 +1,4 @@
+from app.security import api_key_middleware
 from fastapi import FastAPI
 from app.database import engine, Base
 from app.routers import projects
@@ -8,6 +9,8 @@ from app.routers import task as tasks_router
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Murshid OS API")
+
+app.middleware("http")(api_key_middleware)
 
 app.include_router(projects.router)
 app.include_router(mail_drafts_router.router)
