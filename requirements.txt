@@ -1,4 +1,7 @@
 fastapi
+uvicorn
 pydantic
 sqlalchemy
 httpx
+python-dotenv
+psycopg2-binary
